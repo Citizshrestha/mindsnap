@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { tlsOptions } from "./tls.js";
 
 const connectDB = async () => {
   try {
@@ -7,7 +8,7 @@ const connectDB = async () => {
       process.exit(1);
     }
 
-    await mongoose.connect(process.env.MONGO_URI);
+    await mongoose.connect(process.env.MONGO_URI, tlsOptions);
     console.log("MongoDB connected successfully!");
 
   } catch (error) {

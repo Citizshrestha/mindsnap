@@ -139,8 +139,8 @@ export const generateSignature = asyncHandler(async (req, res) => {
   return res.status(200).json({
     signature,
     timestamp,
-    cloudName: process.env.VITE_CLOUDINARY_CLOUD_NAME,
-    apiKey: process.env.VITE_CLOUDINARY_API_KEY
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY
   });
 });
 

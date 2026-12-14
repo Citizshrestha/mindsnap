@@ -52,8 +52,17 @@ npm install
 Create a .env file:
 PORT=5000
 MONGO_URI=your_mongo_connection_string
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRE=7d
+JWT_ACCESS_SECRET=<independent random secret>
+JWT_ACCESS_EXPIRE=15m
+JWT_REFRESH_SECRET=<different independent random secret>
+JWT_REFRESH_EXPIRE=7d
+SMTP_PASSWORD=<Brevo SMTP key>
+CLOUDINARY_CLOUD_NAME=<cloud name>
+CLOUDINARY_API_KEY=<API key>
+CLOUDINARY_API_SECRET=<API secret>
+
+Generate each signing secret separately with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`.
+Keep secrets in the backend environment only. Vite exposes `VITE_*` variables to browser code.
 Run backend:
 npm run dev
 3️⃣ Frontend Setup

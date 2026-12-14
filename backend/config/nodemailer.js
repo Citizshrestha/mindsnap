@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
+import { tlsOptions } from './tls.js';
 
 dotenv.config();
 
@@ -8,27 +9,9 @@ export const transporter = nodemailer.createTransport({
   port: 587,
   secure: false,
   requireTLS: true,
+  tls: tlsOptions,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASSWORD,
   },
-});
-
-const mailOptions = {
-  from: process.env.SENDER_EMAIL,
-  to: 'test@lamk.com',
-  subject: 'Test Email from Brevo',
-  text: 'This is a test email to verify SMTP credentials.',
-};
-
-transporter.sendMail(mailOptions, (error, info) => {
-  if (error) {
-    console.error('❌ Test email error:', {
-      message: error.message,
-      code: error.code,
-      response: error.response || 'No response',
-    });
-  } else {
-    console.log('✅ Test email sent:', info);
-  }
 });

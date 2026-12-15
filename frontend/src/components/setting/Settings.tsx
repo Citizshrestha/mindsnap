@@ -29,6 +29,7 @@ import axiosClient from "../../api/axiosClient";
 import type { AxiosError } from "axios";
 import { changePassword } from "../../api/auth";
 
+
 export interface UserState {
   _id: string;
   profilePicture: string;
@@ -488,10 +489,12 @@ export default function Settings() {
   const displayDob = dob ? dob.split("T")[0] : dob;
 
   return (
-    <div className="p-6 ml-20 overflow-y-auto h-[calc(100vh-80px)] scrollbar-hide mt-20 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div 
+    style={{textAlign: "left"}}
+    className="p-6 ml-20 overflow-y-auto h-[calc(100vh-80px)] scrollbar-hide mt-20 grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Image Upload Modal */}
       {imageUploadModal.isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-transparent bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md mx-4">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold">
@@ -619,7 +622,7 @@ export default function Settings() {
 
       {/* Change Password Modal - UPDATED */}
       {changePasswordModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-transparent bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96 max-w-md mx-4">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold">Change Password</h3>

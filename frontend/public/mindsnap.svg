@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#7239ec">
+  <title>MindSnap</title>
+  <g id="mark">
+    <path fill="currentColor" fill-rule="evenodd" d="M17 13 21 7Q23 4 28 4H36Q40 4 42 8L44 12C44 17 48 21 54 22L58 23Q61 24 61 29V40Q61 55 46 55H28L15 62Q11 64 11 59V53Q3 50 3 40V28Q3 14 17 13ZM31 19a14 14 0 1 0 0 28 14 14 0 0 0 0-28ZM31 26a7 7 0 1 1 0 14 7 7 0 1 1 0-14Z"/>
+    <path fill="#ffb72e" d="M53 1Q54-1 55 1C56 7 57 8 63 10Q65 11 63 12C57 14 56 15 55 21Q54 23 53 21C51 15 50 14 45 12Q43 11 45 10C50 8 51 7 53 1Z"/>
+  </g>
+</svg>

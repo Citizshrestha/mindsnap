@@ -17,7 +17,14 @@ export const setupCallHandlers = (io, socket) => {
   socket.on('callUser', async (data) => {
     const { userToCall, signalData, from, callType, conversationId, callerInfo } = data;
     
-    console.log(`📞 ${callType} call initiated from ${from} to ${userToCall}`);
+    console.log('📞 =======================================');
+    console.log(`📞 CALL INITIATED: ${callType} call`);
+    console.log(`📞 From: ${from}`);
+    console.log(`📞 To: ${userToCall}`);
+    console.log(`📞 Caller Info:`, callerInfo);
+    console.log(`📞 Has Signal: ${!!signalData}`);
+    console.log(`📞 Conversation ID: ${conversationId}`);
+    console.log('📞 =======================================');
     
     try {
       // Create call record in database
@@ -40,9 +47,33 @@ export const setupCallHandlers = (io, socket) => {
         startTime: new Date(),
       });
 
+      // Check if receiver is in the room
+      const receiverRoom = `user_${userToCall}`;
+      const roomClients = io.sockets.adapter.rooms.get(receiverRoom);
+      
+      console.log('📞 =======================================');
+      console.log(`📞 CHECKING RECEIVER ROOM: "${receiverRoom}"`);
+      console.log(`📞 Clients in room: ${roomClients?.size || 0}`);
+      
+      if (roomClients && roomClients.size > 0) {
+        console.log(`📞 Room clients:`, [...roomClients]);
+      } else {
+        console.warn(`⚠️ WARNING: Receiver ${userToCall} is NOT in their user room!`);
+        console.warn(`⚠️ The receiver will NOT receive the incoming call notification!`);
+      }
+      
+      // List all rooms for debugging
+      console.log('📞 All active rooms:');
+      for (const [roomName, clients] of io.sockets.adapter.rooms) {
+        if (roomName.startsWith('user_')) {
+          console.log(`   - ${roomName}: ${clients.size} clients`);
+        }
+      }
+      console.log('📞 =======================================');
+
       // Send incoming call notification to the recipient
       // Emit to user's socket room (user_${userId})
-      io.to(`user_${userToCall}`).emit('incomingCall', {
+      io.to(receiverRoom).emit('incomingCall', {
         signal: signalData,
         from: from,
         callType: callType,
@@ -51,7 +82,7 @@ export const setupCallHandlers = (io, socket) => {
         conversationId: conversationId,
       });
       
-      console.log(`📞 Incoming call notification sent to user_${userToCall}`);
+      console.log(`📞 Incoming call notification EMITTED to ${receiverRoom}`);
     } catch (error) {
       console.error('Error creating call record:', error);
       socket.emit('callError', { message: 'Failed to initiate call' });

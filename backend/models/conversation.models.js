@@ -6,7 +6,7 @@ const conversationSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
-        required: true,
+        required: [true, "Participants are required"],
       },
     ],
     lastMessage: {
@@ -15,21 +15,28 @@ const conversationSchema = new mongoose.Schema(
     },
     isGroup: {
       type: Boolean,
-      default: false, //  indicates if its a  group chat
+      default: false,
     },
     groupName: {
       type: String,
-      default: null, //  name for a group chats
+      default: null,
     },
     groupAdmins: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User", // Admins for group chats
+        ref: "User",
       },
     ],
+    groupPicture: {
+      type: String,
+      default: null,
+    },
   },
-
   { timestamps: true }
 );
+
+conversationSchema.index({ participants: 1 });
+conversationSchema.index({ updatedAt: -1 });
+conversationSchema.index({ isGroup: 1 });
 
 export const Conversation = mongoose.model("Conversation", conversationSchema);

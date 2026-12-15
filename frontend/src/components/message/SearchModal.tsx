@@ -30,9 +30,9 @@ const SearchModal: React.FC<SearchModalProps> = ({ startChat, startGroupChat, on
       if (!usersMap[msg.sender._id]) {
         usersMap[msg.sender._id] = {
           id: msg.sender._id,
-          full_name: msg.conversation, // Use conversation as a placeholder name
-          username: msg.conversation.replace(/\s/g, "").toLowerCase(),
-          image: `https://i.pravatar.cc/40?u=${msg.conversation.replace(/\s/g, "")}`,
+          full_name: msg.sender.username ?? msg.sender._id,
+          username: msg.sender.username ?? msg.sender._id,
+          image: msg.sender.profilePicture,
         };
       }
     });
@@ -70,7 +70,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ startChat, startGroupChat, on
   };
 
   const handleStartGroup = () => {
-    if (groupName.trim() && selectedUsers.length > 1) {
+    if (startGroupChat && groupName.trim() && selectedUsers.length > 1) {
       startGroupChat(selectedUsers, groupName);
       setSelectedUsers([]);
       setGroupName("");

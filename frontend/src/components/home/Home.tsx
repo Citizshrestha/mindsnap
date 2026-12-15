@@ -893,8 +893,8 @@ useEffect(() => {
        */
       const sortedPosts = formattedPosts.sort((a, b) => {
         // Get the original post data to access the createdAt timestamp
-        const originalPostA = originalPosts.find((post: any) => post._id === a.id);
-        const originalPostB = originalPosts.find((post: any) => post._id === b.id);
+        const originalPostA = originalPosts.find((post: { _id: string }) => post._id === a.id);
+        const originalPostB = originalPosts.find((post: { _id: string }) => post._id === b.id);
         
         const dateA = new Date(originalPostA?.createdAt || 0);
         const dateB = new Date(originalPostB?.createdAt || 0);

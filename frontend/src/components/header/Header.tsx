@@ -9,7 +9,7 @@ import { setProfilePicture, setUsername, setGender } from "../../redux/slices/us
 import type { RootState, AppDispatch } from "../../redux/store";
 import Loader from "../Loader";
 import Notification from "../notification/Notification";
-import logoImg from "../../../public/images/mindsnap logo.png";
+import { Brand } from "../Brand";
 import settingImg from "../../../public/images/settings.png";
 import defaultAvatar from "../../../public/images/default.jpg";
 import femaleAvatar from "../../../public/images/Female Avatar.webp";
@@ -268,16 +268,7 @@ const Header: React.FC = () => {
 
   return (
     <div className="fixed font-poppins bg-[#611DD0] top-0 left-0 w-full h-20 flex items-center justify-between px-5 z-50">
-      <div className="flex items-center justify-start h-full">
-        <img
-          src={logoImg}
-          alt="SnapMind Logo"
-          className="w-20 h-20 pb-2 pl-5 object-cover rounded-full"
-        />
-        <h1 className="text-white text-3xl font-bold flex items-center">
-          Mind<span className="text-yellow-300">Snap</span>
-        </h1>
-      </div>
+      <Brand signedIn />
 
       <div className="Nav_Link flex items-center justify-between absolute left-80">
         <Link

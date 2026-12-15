@@ -142,14 +142,20 @@ const UserProfile: React.FC = () => {
       });
 
       if (response.data.success) {
+        console.log("📸 Highlights received:", response.data.highlights);
         setHighlights(response.data.highlights);
 
         // Collect all used story IDs from existing highlights
         const used = new Set<string>();
         response.data.highlights.forEach((highlight: Highlight) => {
-          used.add(highlight.coverStory._id);
+          if (highlight.coverStory) {
+            console.log("Cover story for", highlight.name, ":", highlight.coverStory);
+            used.add(highlight.coverStory._id);
+          }
           highlight.stories.forEach((story: Story) => {
-            used.add(story._id);
+            if (story) {
+              used.add(story._id);
+            }
           });
         });
         setUsedStoryIds(used);
@@ -321,7 +327,7 @@ const UserProfile: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [userId, dispatch, navigate]);
+  }, [userId, navigate]);
 
   const fetchPosts = useCallback(async () => {
     setIsLoading(true);
@@ -404,8 +410,15 @@ const UserProfile: React.FC = () => {
       });
       const data = response.data;
       if (data.success) {
-        if (type === "followers") setFollowersList(data.followers || []);
-        else setFollowingList(data.following || []);
+        if (type === "followers") {
+          setFollowersList(data.followers || []);
+          // Update count to match actual filtered list from backend
+          setFollowersCount(data.followers?.length || 0);
+        } else {
+          setFollowingList(data.following || []);
+          // Update count to match actual filtered list from backend
+          setFollowingCount(data.following?.length || 0);
+        }
       } else {
         toast.error(`Failed to fetch ${type}: ${data.message}`);
       }
@@ -548,14 +561,15 @@ const UserProfile: React.FC = () => {
         console.error("Failed to create conversation:", response?.data);
         toast.error(response.data.message || "Failed to start conversation");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       // console.error("Error starting conversation:", err?.response?.data ?? err);
-      if (err.response?.status === 401) {
+      const error = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      if (error.response?.status === 401) {
         localStorage.removeItem("accessToken");
-        navigate("/");
+        navigate("/login");
         toast.error("Session expired. Please log in again.");
       } else {
-        toast.error(err.response?.data?.message || "Failed to start conversation");
+        toast.error(error.response?.data?.message || "Failed to start conversation");
       }
     } finally {
       setIsLoading(false);
@@ -589,9 +603,12 @@ const UserProfile: React.FC = () => {
       // Remove from following list
       setFollowingList(prevList => prevList.filter(user => user._id !== data.deletedUserId));
       
-      // Update counts
-      setFollowersCount(prev => Math.max(0, prev - 1));
-      setFollowingCount(prev => Math.max(0, prev - 1));
+      // Remove posts from deleted user
+      setPosts(prevPosts => prevPosts.filter(post => post.user._id !== data.deletedUserId));
+      setUserPosts(prevPosts => prevPosts.filter(post => post.user._id !== data.deletedUserId));
+      
+      // Refresh profile to get accurate counts from backend
+      fetchUserProfile();
       
       // Show notification
       toast.info(`${data.deletedUsername} has deleted their account`);
@@ -606,11 +623,12 @@ const UserProfile: React.FC = () => {
       // Remove from following list
       setFollowingList(prevList => prevList.filter(user => user._id !== data.deletedUserId));
       
-      // Update counts if this is the current user's profile
-      if (!userId) {
-        setFollowersCount(prev => Math.max(0, prev - 1));
-        setFollowingCount(prev => Math.max(0, prev - 1));
-      }
+      // Remove posts from deleted user
+      setPosts(prevPosts => prevPosts.filter(post => post.user._id !== data.deletedUserId));
+      setUserPosts(prevPosts => prevPosts.filter(post => post.user._id !== data.deletedUserId));
+      
+      // Refresh profile to get accurate counts from backend
+      fetchUserProfile();
     };
 
     // Import socketService
@@ -625,7 +643,7 @@ const UserProfile: React.FC = () => {
         socketService.offUserDeleted(handleUserDeleted);
       });
     };
-  }, [userId]);
+  }, [userId, fetchUserProfile]);
 
   if (error) {
     return <div>{error}</div>;
@@ -742,23 +760,38 @@ const UserProfile: React.FC = () => {
             )}
 
             {/* Display User's Highlights */}
-            {highlights.map((highlight) => (
-              <div
-                key={highlight._id}
-                className="stories relative w-[180px] h-[170px] overflow-hidden rounded-[20px] before:absolute before:inset-0 before:bg-white/10 cursor-pointer flex-shrink-0"
-                onClick={() => handleViewHighlight(highlight)}
-              >
-                <img
-                  src={highlight.coverStory?.content?.url || "default-story.jpg"}
-                  alt={highlight.name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-lg font-semibold text-center px-2">
-                  <h1 className="text-2xl font-cursive">{highlight.name}</h1>
+            {highlights.map((highlight) => {
+              const coverUrl = highlight.coverStory?.content?.url;
+              console.log(`Rendering highlight "${highlight.name}" with cover URL:`, coverUrl);
+              
+              return (
+                <div
+                  key={highlight._id}
+                  className="stories relative w-[180px] h-[170px] overflow-hidden rounded-[20px] before:absolute before:inset-0 before:bg-white/10 cursor-pointer flex-shrink-0"
+                  onClick={() => handleViewHighlight(highlight)}
+                >
+                  {coverUrl ? (
+                    <img
+                      src={coverUrl}
+                      alt={highlight.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        console.error(`Failed to load image for "${highlight.name}":`, coverUrl);
+                        e.currentTarget.src = defaultAvatar;
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center">
+                      <span className="text-white text-4xl">📸</span>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                  <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-lg font-semibold text-center px-2">
+                    <h1 className="text-2xl font-cursive">{highlight.name}</h1>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {/* Empty state */}
             {highlights.length === 0 && userId && (
@@ -862,11 +895,11 @@ const UserProfile: React.FC = () => {
 
         {/* Highlight Details Modal */}
         {showHighlightDetails && (
-          <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-transparent flex items-center justify-center z-50">
             <div className="relative w-full max-w-2xl h-full max-h-[90vh] flex items-center justify-center">
               <button
                 onClick={() => setShowHighlightDetails(null)}
-                className="absolute top-6 right-6 text-white text-xl z-50 bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-70 transition-all"
+                className="absolute top-6 right-6 text-white text-xl z-50 bg-transparent rounded-full p-2 hover:bg-gray-800/30 transition-all"
               >
                 <IoCloseSharp size={25} />
               </button>
@@ -875,7 +908,7 @@ const UserProfile: React.FC = () => {
               {!userId && (
                 <button
                   onClick={() => setShowHighlightOptions(showHighlightDetails._id)}
-                  className="absolute top-6 right-20 text-white text-xl z-50 bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-70 transition-all"
+                  className="absolute top-6 right-20 text-white text-xl z-50 bg-transparent rounded-full p-2 hover:bg-gray-800/30 transition-all"
                 >
                   <BsThreeDots size={20} />
                 </button>
@@ -1101,7 +1134,7 @@ const UserProfile: React.FC = () => {
             {showModal !== "post" && (
               <>
                 <h2 className="text-2xl font-bold mb-4 text-purple-800">
-                  {showModal === "followers" ? "Followers" : "Following"} ({showModal === "followers" ? followersCount : followingCount})
+                  {showModal === "followers" ? "Followers" : "Following"} ({showModal === "followers" ? followersList.length : followingList.length})
                 </h2>
                 <div className="space-y-4">
                   {showModal === "followers" && followersList.length === 0 && (

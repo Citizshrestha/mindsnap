@@ -71,7 +71,7 @@ axiosClient.interceptors.response.use(
                     localStorage.removeItem('userId');
                     // Only redirect if not already on login page
                     if (!window.location.pathname.includes('/login')) {
-                        window.location.href = "/";
+                        window.location.href = "/login";
                     }
                 }
                 return Promise.reject(refreshErr);

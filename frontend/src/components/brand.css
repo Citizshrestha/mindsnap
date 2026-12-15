@@ -1,0 +1,28 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("/landing/dm.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+.snap-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 850 27px/1 "DM Sans", sans-serif;
+  letter-spacing: -.065em;
+  white-space: nowrap;
+}
+
+.snap-brand svg { color: #7239ec; flex: none; }
+.snap-brand.app-brand { color: white; margin-inline-start: 16px; font-size: 30px; }
+.snap-brand.app-brand svg { color: white; width: 42px; height: 42px; }
+
+@media (max-width: 760px) {
+  .snap-brand, .snap-brand.app-brand { font-size: 23px; gap: 4px; margin-inline-start: 0; }
+  .snap-brand svg, .snap-brand.app-brand svg { width: 31px; height: 31px; }
+}
+
+@media (max-width: 400px) {
+  .snap-brand { font-size: 20px; }
+}

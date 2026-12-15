@@ -12,6 +12,8 @@ import AuthenticatedLayout from "./layouts/AuthenticatedLayout";
 import { Provider, useDispatch } from "react-redux";
 import { store } from "./redux/store";
 import "./App.css";
+import Landing, { FAQ, PublicSite, StoriesPage } from "./components/landing/Landing";
+import Tour from "./components/landing/Tour";
 import { ToastContainer, Slide } from "react-toastify";
 import EditProfile from "./components/editProfile/EditProfile";
 import ErrorBoundary from "./components/errorBoundary/ErrorBoundary";
@@ -58,7 +60,13 @@ const AppContent: React.FC = () => {
       
       <Routes>
         {/* Public Routes (No Header) */}
-        <Route path="/" element={<LoginForm />} />
+        <Route path="/" element={<PublicSite />}>
+          <Route index element={<Landing />} />
+          <Route path="stories" element={<StoriesPage />} />
+          <Route path="how-it-works" element={<Tour />} />
+          <Route path="faq" element={<FAQ />} />
+        </Route>
+        <Route path="/login" element={<LoginForm />} />
         <Route path="/register" element={<RegisterForm />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/verify-email" element={<VerifyEmailForm />} />

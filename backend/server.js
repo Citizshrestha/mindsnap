@@ -162,7 +162,15 @@ io.on("connection", (socket) => {
       return;
     }
     socket.join(`user_${userId}`);
-    console.log(`✅ User ${userId} joined notification room. Rooms:`, socket.rooms);
+    console.log('📞 =======================================');
+    console.log(`✅ User ${userId} joined notification room: user_${userId}`);
+    console.log(`   Socket ID: ${socket.id}`);
+    console.log(`   Socket rooms:`, [...socket.rooms]);
+    
+    // Verify the room exists
+    const roomClients = io.sockets.adapter.rooms.get(`user_${userId}`);
+    console.log(`   Room clients: ${roomClients?.size || 0}`);
+    console.log('📞 =======================================');
 
     socket.emit("fetchUnreadCount", userId, (unreadCount) => {
       console.log(`Initial unread count for ${userId}: ${unreadCount}`);

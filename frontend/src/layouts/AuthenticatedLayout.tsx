@@ -20,7 +20,7 @@ const AuthenticatedLayout: React.FC = () => {
       // Check if user has valid authentication
       if (!token || !userId || !_id || username === "Guest") {
         console.log("Authentication check failed:", { token: !!token, userId: !!userId, _id: !!_id, username });
-        navigate("/", { replace: true });
+        navigate("/login", { replace: true });
         return;
       }
       

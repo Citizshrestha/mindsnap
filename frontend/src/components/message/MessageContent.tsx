@@ -29,6 +29,9 @@ const MessageContent: React.FC<MessageContentProps> = ({ message }) => {
       return <p className="text-gray-500 italic">Image not available</p>;
     }
 
+    // Inline SVG data URL for broken images - no external dependency
+    const fallbackImageSrc = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="200"%3E%3Crect width="300" height="200" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="16" fill="%239ca3af"%3EImage Not Found%3C/text%3E%3C/svg%3E';
+
     return (
       <div className="max-w-xs">
         <img
@@ -37,7 +40,7 @@ const MessageContent: React.FC<MessageContentProps> = ({ message }) => {
           className="rounded-lg max-h-64 object-cover cursor-pointer hover:opacity-90 transition-opacity"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            target.src = 'https://via.placeholder.com/300x200?text=Image+Not+Found';
+            target.src = fallbackImageSrc;
           }}
           onClick={() => window.open(mediaUrl, '_blank')}
         />
@@ -55,8 +58,7 @@ const MessageContent: React.FC<MessageContentProps> = ({ message }) => {
       <div className="max-w-xs">
         <video
           controls
-          className="rounded-lg max-h-64 w-full"
-          poster="https://via.placeholder.com/300x200?text=Video"
+          className="rounded-lg max-h-64 w-full bg-gray-200"
         >
           <source src={mediaUrl} type="video/mp4" />
           <source src={mediaUrl} type="video/quicktime" />

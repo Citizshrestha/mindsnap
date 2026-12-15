@@ -14,7 +14,7 @@ export interface Sender {
 export type MessageType = {
   _id: string;
   content: string;
-  messageType: "text" | "image" | "video"; // Add image and video types
+  messageType: "text" | "image" | "video" | "system" | "audio" | "file"; // Add all message types
   createdAt: string;
   status: string;
   sender: Sender;
@@ -26,6 +26,7 @@ export type MessageType = {
   fileName?: string;
   isEdited?: boolean;
   editedAt?: string;
+  conversationId?: string; // Add conversationId property
 };
 
 export const messageSample: MessageType[] = [

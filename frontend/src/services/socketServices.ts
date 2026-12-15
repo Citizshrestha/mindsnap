@@ -91,9 +91,13 @@ class SocketService {
 
       this.socket.on("connect", () => {
         console.log("✅ Connected to Socket.IO server at", new Date().toLocaleString());
+        console.log("   Socket ID:", this.socket?.id);
         this.isConnected = true;
         this.reconnectAttempts = 0;
         this.userId = userId;
+        
+        // Join user room immediately on connect
+        console.log("📞 Auto-joining user room on connect...");
         this.joinUserRoom(userId);
 
         // Process any queued messages
@@ -182,11 +186,15 @@ class SocketService {
 
   joinUserRoom(userId: string): void {
     if (this.socket && this.isConnected) {
+      console.log('📞 [SocketService] Joining user room:', `user_${userId}`);
+      console.log('📞 [SocketService] Socket ID:', this.socket.id);
       this.socket.emit("joinUser", userId);
       this.userId = userId;
-      // console.log(`✅ User ${userId} joined notification room at`, new Date().toLocaleString());
+      console.log(`✅ [SocketService] User ${userId} requested to join notification room`);
     } else {
       console.warn("⚠️ Cannot join room: Socket is not connected");
+      console.warn("   Socket exists:", !!this.socket);
+      console.warn("   isConnected:", this.isConnected);
     }
   }
 
@@ -552,11 +560,24 @@ sendNotification(notificationData: {
     };
     signal?: unknown;
   }) => void): void {
-    console.log('📞 Setting up incomingCall listener on socket');
+    console.log('📞 [SocketService] Setting up incomingCall listener on socket');
+    console.log('📞 [SocketService] Socket ID:', this.socket?.id);
+    console.log('📞 [SocketService] Socket connected:', this.socket?.connected);
+    
+    // First, ensure we don't have duplicate listeners
+    this.socket?.off('incomingCall');
+    
     this.socket?.on('incomingCall', (data) => {
-      console.log('📞 SOCKET SERVICE: incomingCall event fired!', data);
+      console.log('📞 =======================================');
+      console.log('📞 [SocketService] INCOMING CALL EVENT RECEIVED!');
+      console.log('📞 [SocketService] Data:', JSON.stringify(data, null, 2));
+      console.log('📞 =======================================');
       callback(data);
     });
+    
+    // Verify the listener was added
+    const listenerCount = this.socket?.listeners('incomingCall').length || 0;
+    console.log(`📞 [SocketService] 'incomingCall' now has ${listenerCount} listener(s)`);
   }
 
   // Remove incoming call listener

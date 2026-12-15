@@ -1,149 +1,151 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { socketService } from '../../services/socketServices';
 import CallModal from '../message/CallModal';
 import { toast } from 'react-toastify';
 
 /**
  * Global Incoming Call Notification Component
- * Shows incoming call modal regardless of which page user is on
+ * Shows incoming call modal when someone calls you
  */
 const IncomingCallNotification = () => {
   const [showCallModal, setShowCallModal] = useState(false);
   const [callType, setCallType] = useState<'voice' | 'video'>('voice');
-  const [isIncomingCall, setIsIncomingCall] = useState(false);
   const [incomingCallData, setIncomingCallData] = useState<{
     id: string;
     name: string;
     profilePicture: string;
     conversationId?: string;
   } | null>(null);
+  const [incomingSignal, setIncomingSignal] = useState<unknown>(null);
 
-  useEffect(() => {
-    // Only set up listeners if socket is connected
-    if (!socketService.isSocketConnected()) {
-      console.log('⚠️ Socket not connected, skipping incoming call listener setup');
-      return;
-    }
-
-    console.log('✅ Setting up global incoming call listeners');
-
-    const handleIncomingCall = (data: {
-      from: string;
-      callType: 'voice' | 'video';
-      callerInfo: {
-        id: string;
-        name: string;
-        profilePicture: string;
-      };
-      conversationId?: string;
-      signal?: any;
-    }) => {
-      console.log('📞 GLOBAL: Incoming call received:', data);
-      
-      // Set incoming call data
-      setIncomingCallData({
-        id: data.callerInfo.id,
-        name: data.callerInfo.name,
-        profilePicture: data.callerInfo.profilePicture,
-        conversationId: data.conversationId,
-      });
-      setCallType(data.callType);
-      setIsIncomingCall(true);
-      setShowCallModal(true);
-      
-      // Show toast notification
-      toast.info(`📞 Incoming ${data.callType} call from ${data.callerInfo.name}`, {
-        autoClose: 5000,
-        position: 'top-center',
-      });
-    };
-
-    const handleCallRejected = () => {
-      console.log('📞 GLOBAL: Call rejected');
-      setShowCallModal(false);
-      setIncomingCallData(null);
-      toast.error('Call declined');
-    };
-
-    const handleCallEnded = (data?: { duration?: number; reason?: string }) => {
-      console.log('📞 GLOBAL: Call ended', data);
-      setShowCallModal(false);
-      setIncomingCallData(null);
-      if (data?.reason) {
-        toast.info(`Call ended - ${data.reason}`);
-      } else {
-        toast.info('Call ended');
-      }
-    };
-
-    const handleCallTimeout = () => {
-      console.log('📞 GLOBAL: Call timed out');
-      setShowCallModal(false);
-      setIncomingCallData(null);
-      toast.error('Call not answered');
-    };
-
-    const handleCallAccepted = () => {
-      console.log('📞 GLOBAL: Call accepted');
-      toast.success('Call connected');
-    };
-
-    // Register socket listeners
-    socketService.onIncomingCall(handleIncomingCall);
-    socketService.onCallRejected(handleCallRejected);
-    socketService.onCallEnded(handleCallEnded);
-    socketService.onCallTimeout(handleCallTimeout);
-    socketService.onCallAccepted(handleCallAccepted);
-
-    console.log('✅ Global incoming call listeners registered');
-
-    // Cleanup
-    return () => {
-      console.log('🧹 Cleaning up global incoming call listeners');
-      socketService.offIncomingCall(handleIncomingCall);
-      socketService.offCallRejected(handleCallRejected);
-      socketService.offCallEnded(handleCallEnded);
-      socketService.offCallTimeout(handleCallTimeout);
-      socketService.offCallAccepted(handleCallAccepted);
-    };
-  }, []);
-
-  const handleCloseCall = () => {
+  const resetCallState = useCallback(() => {
     setShowCallModal(false);
     setIncomingCallData(null);
-    setIsIncomingCall(false);
-  };
+    setIncomingSignal(null);
+  }, []);
 
-  const handleAcceptCall = () => {
-    console.log('✅ Call accepted by user');
-    // Modal will handle the socket emission
-  };
+  useEffect(() => {
+    console.log('🔔 IncomingCallNotification mounted');
 
-  const handleRejectCall = () => {
-    console.log('❌ Call rejected by user');
-    // Modal will handle the socket emission
-    handleCloseCall();
-  };
+    let retryTimeout: ReturnType<typeof setTimeout> | null = null;
+    let checkInterval: ReturnType<typeof setInterval> | null = null;
 
-  // Don't render anything if no incoming call
+    const attachListener = (socket: NonNullable<ReturnType<typeof socketService.getSocket>>) => {
+      // Remove any existing listener first
+      socket.off('incomingCall');
+
+      // Add the listener
+      socket.on('incomingCall', (data: {
+        from: string;
+        callType: 'voice' | 'video';
+        callerInfo: {
+          id: string;
+          name: string;
+          profilePicture: string;
+        };
+        conversationId?: string;
+        signal?: unknown;
+      }) => {
+        console.log('📞📞📞 INCOMING CALL RECEIVED! 📞📞📞');
+        console.log('From:', data.callerInfo?.name);
+        console.log('Type:', data.callType);
+        console.log('Signal present:', !!data.signal);
+        console.log('Full data:', data);
+
+        setIncomingSignal(data.signal);
+        setIncomingCallData({
+          id: data.callerInfo.id,
+          name: data.callerInfo.name,
+          profilePicture: data.callerInfo.profilePicture,
+          conversationId: data.conversationId,
+        });
+        setCallType(data.callType);
+        setShowCallModal(true);
+
+        console.log('✅ State updated - showCallModal should now be TRUE');
+
+        toast.info(`📞 Incoming ${data.callType} call from ${data.callerInfo.name}`, {
+          autoClose: 10000,
+          position: 'top-center',
+        });
+      });
+
+      socket.on('callRejected', resetCallState);
+      socket.on('callEnded', resetCallState);
+      socket.on('callTimeout', resetCallState);
+
+      console.log(`✅ incomingCall listener attached. Count: ${socket.listeners('incomingCall').length}`);
+    };
+
+    const setupListener = () => {
+      const socket = socketService.getSocket();
+
+      if (!socket || !socket.connected) {
+        console.log('⏳ Socket not ready, retrying in 1s...');
+        retryTimeout = setTimeout(setupListener, 1000);
+        return;
+      }
+
+      attachListener(socket);
+    };
+
+    // Initial setup
+    setupListener();
+
+    // Keep checking that listener is attached (in case socket reconnects)
+    checkInterval = setInterval(() => {
+      const socket = socketService.getSocket();
+      if (socket && socket.connected) {
+        const listeners = socket.listeners('incomingCall');
+        if (listeners.length === 0) {
+          console.log('🔄 Listener missing, reattaching...');
+          attachListener(socket);
+        }
+      }
+    }, 2000);
+
+    return () => {
+      if (retryTimeout) clearTimeout(retryTimeout);
+      if (checkInterval) clearInterval(checkInterval);
+
+      const socket = socketService.getSocket();
+      if (socket) {
+        socket.off('incomingCall');
+        socket.off('callRejected');
+        socket.off('callEnded');
+        socket.off('callTimeout');
+      }
+    };
+  }, [resetCallState]);
+
+  // Don't render if no incoming call
   if (!showCallModal || !incomingCallData) {
+    console.log('🚫 IncomingCallNotification: Not rendering', { showCallModal, hasCallData: !!incomingCallData });
     return null;
   }
+
+  console.log('✅ IncomingCallNotification: RENDERING CALL MODAL', {
+    isOpen: showCallModal,
+    callType,
+    isIncoming: true,
+    caller: incomingCallData,
+  });
 
   return (
     <CallModal
       isOpen={showCallModal}
       callType={callType}
-      isIncoming={isIncomingCall}
+      isIncoming={true}
       caller={{
         id: incomingCallData.id,
         name: incomingCallData.name,
         profilePicture: incomingCallData.profilePicture,
       }}
-      onClose={handleCloseCall}
-      onAccept={handleAcceptCall}
-      onReject={handleRejectCall}
+      onClose={resetCallState}
+      onAccept={() => console.log('✅ Call accepted')}
+      onReject={resetCallState}
       conversationId={incomingCallData.conversationId}
+      incomingSignal={incomingSignal}
     />
   );
 };

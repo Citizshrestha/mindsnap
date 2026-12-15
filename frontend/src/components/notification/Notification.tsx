@@ -350,7 +350,7 @@ const Notification: React.FC<NotificationProps> = ({ onClose, onUnreadCountChang
       toast.info(`Notifications from ${data.deletedUsername} have been removed`);
     };
 
-    const handleUserDeleted = (data: { deletedUserId: string; deletedUsername: string; message: string }) => {
+    const handleUserDeleted = () => {
       
       // Fetch fresh notifications after user deletion
       fetchNotifications();

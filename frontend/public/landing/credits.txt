@@ -1,0 +1,28 @@
+MindSnap sample profiles
+
+The names, stories and conversations in this demo are fictional.
+The photographers and the people pictured are not MindSnap endorsers.
+
+Photography from Unsplash, https://unsplash.com/license
+ - Vitaly Gariev (signup-crew.jpg)
+   https://unsplash.com/photos/group-of-friends-taking-a-selfie-outdoors-j6BQrKXmnWA
+ - Prabin Basnet (sam.jpg)
+   https://unsplash.com/photos/a-man-in-a-green-hoodie-holding-his-hands-to-his-eyes-9JIsEgzhNDU
+ - Sorin Basangeac (mia.jpg, sunset.jpg)
+   https://unsplash.com/photos/a-smiling-blonde-woman-by-the-ocean-at-sunset-lRl6WwpMOxs
+ - Impress Bashyal (sagar.jpg)
+   https://unsplash.com/photos/man-in-blue-and-white-polo-shirt-standing-beside-tree-_zcd3GxArvM
+ - Enes Dogan (zoe.jpg, cafe.jpg)
+   https://unsplash.com/photos/woman-laughing-at-cafe-in-paris-dNgTw5oSBYY
+ - Hemraj Rijal (alex.jpg)
+   https://unsplash.com/photos/a-man-wearing-glasses-y3swVepRPC8
+ - Lisa Marie Theck (rohan.jpg)
+   https://unsplash.com/photos/a-man-in-a-jacket-and-tie-standing-in-front-of-trees-nFcsOQHMXzU
+ - Bhanu Singh (hana.jpg)
+   https://unsplash.com/photos/young-woman-posing-with-peace-sign-at-night-5gn7YAwlmhc
+ - Sanchit Gnawali (phewa.jpg)
+   https://unsplash.com/photos/boats-docked-on-a-serene-blue-lake-with-lush-greenery-Sfq445aYMFo
+ - Jimmy Liu (bus.jpg)
+   https://unsplash.com/photos/two-young-men-lean-out-of-a-bus-window-gesturing-PFClML27Aro
+ - Edmund Lou (boudha.jpg)
+   https://unsplash.com/photos/a-large-white-stupa-with-prayer-flags-and-buildings-79mSoVDybGQ

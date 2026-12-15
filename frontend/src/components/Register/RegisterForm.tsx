@@ -1,11 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { checkUserExists, register } from "../../api/auth";
-import "./register.css";
-import landingPageImg from "../../../public/images/SocialMediaConnection.png";
-import logoImg from "../../../public/images/mindsnap logo.png";
-import { GoogleLogin } from "@react-oauth/google";
+import { AuthPage, AuthField, GoogleOption, Submit } from "../auth/AuthPage";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
 
@@ -41,20 +38,12 @@ const RegisterForm = () => {
     email: "",
     password: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [googleModalOpen, setGoogleModalOpen] = useState(false);
   const [googleUser, setGoogleUser] = useState<GoogleJwtPayload | null>(null);
   const [googleToken, setGoogleToken] = useState<string | null>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    document.body.classList.add("componentBackground");
-    return () => {
-      document.body.classList.remove("componentBackground");
-    };
-  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -67,6 +56,7 @@ const RegisterForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setIsLoading(true);
     setError(null);
 
@@ -111,19 +101,9 @@ const RegisterForm = () => {
         errorMessage = err.message;
       }
       setError(errorMessage);
-      toast.error(errorMessage);
-      console.error("Sign Up Error:", err);
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const togglePasswordVisibility = () => {
-    setShowPassword((prev) => !prev);
-  };
-
-  const handleLoginClick = () => {
-    navigate("/");
   };
 
   const handleGoogleSuccess = async (credentialResponse: import('@react-oauth/google').CredentialResponse) => {
@@ -141,7 +121,6 @@ const RegisterForm = () => {
           err instanceof Error
             ? err.message
             : "Failed to process Google Sign Up. Please try again.";
-        toast.error(errorMessage);
         setError(errorMessage);
       }
     }
@@ -159,7 +138,7 @@ const RegisterForm = () => {
       }
       if (existsResponse.exists) {
         toast.info("This Google account is already registered. Please log in.");
-        navigate("/");
+        navigate("/login");
         return;
       }
       
@@ -199,13 +178,12 @@ const RegisterForm = () => {
       // Store Google token for potential future use
       localStorage.setItem("googleToken", googleToken);
       toast.success("Google account registered successfully! Please log in.");
-      navigate("/"); // Go to login page
+      navigate("/login"); // Go to login page
     } catch (err) {
       const errorMessage =
         err instanceof Error
           ? err.message
           : "Failed to process Google Sign Up. Please try again.";
-      toast.error(errorMessage);
       setError(errorMessage);
     } finally {
       setIsLoading(false);
@@ -224,207 +202,36 @@ const RegisterForm = () => {
 
   const handleGoogleError = () => {
     const errorMessage = "Google Sign Up failed. Please try again.";
-    toast.error(errorMessage);
     setError(errorMessage);
   };
 
   return (
-    <div className="mainContainer flex items-center justify-center w-full h-screen text-white">
+    <AuthPage signup title="Join" accent="MindSnap" description="Create an account to share your first story.">
       <GoogleConfirmModal
         open={googleModalOpen}
         onClose={handleGoogleModalClose}
         onConfirm={handleGoogleConfirm}
-        name={googleUser?.name || ''}
-        email={googleUser?.email || ''}
+        name={googleUser?.name || ""}
+        email={googleUser?.email || ""}
         picture={googleUser?.picture}
       />
-      <div className="illustration w-1/2 flex justify-center items-center">
-        <img
-          src={landingPageImg}
-          alt="Illustration"
-          className="illustration-image ml-20 mt-20 w-full h-full object-contain"
-        />
-      </div>
-      <div className="form-container w-1/2 p-8 flex flex-col items-center">
-        <div className="flex items-center justify-center mb-8 mr-130">
-          <div className="w-25 h-25 mr-2">
-            <img
-              src={logoImg}
-              alt="MindSnap Logo"
-              className="w-full h-full pb-3 pl-2 object-cover rounded-full"
-            />
-          </div>
-          <h1 className="text-4xl font-bold pr-2">Mind<span className="text-yellow-400">Snap</span></h1>
+      <form onSubmit={handleSubmit} aria-busy={isLoading}>
+        <div className="auth-names">
+          <AuthField name="fullName" label="Full name" placeholder="Your name" autoComplete="name"
+            pattern=".*\S.*" title="Enter your full name" value={formData.fullName} onChange={handleChange} />
+          <AuthField name="username" label="Username" placeholder="Username" autoComplete="username"
+            autoCapitalize="none" spellCheck={false} pattern=".*\S.*" title="Enter a username"
+            value={formData.username} onChange={handleChange} />
         </div>
-
-        <form onSubmit={handleSubmit} className="w-72 mb-8 formContainer">
-          <div className="form-group">
-            <button
-              type="button"
-              className="register-btn font-semibold"
-              onClick={handleLoginClick}
-            >
-              Log in
-            </button>
-            <button
-              type="button"
-              className="login-btn active font-semibold"
-              disabled
-            >
-              Register
-            </button>
-          </div>
-          <div className="relative mb-6">
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
-              </svg>
-            </div>
-            <input
-              type="text"
-              name="fullName"
-              placeholder="Full Name"
-              value={formData.fullName}
-              onChange={handleChange}
-              className="w-full p-3 pl-10 border-2 border-gray-600 rounded-lg bg-[#20035F] text-white text-sm focus:outline-none focus:border-blue-700 placeholder-white"
-              aria-label="Full Name"
-            />
-          </div>
-          <div className="relative mb-6">
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 4a4 4 0 110 8 4 4 0 010-8z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 20v-2a6 6 0 0112 0v2"
-                />
-              </svg>
-            </div>
-            <input
-              type="text"
-              name="username"
-              placeholder="Username"
-              value={formData.username}
-              onChange={handleChange}
-              className="w-full p-3 pl-10 border-2 border-gray-600 rounded-lg bg-[#20035F] text-white text-sm focus:outline-none focus:border-blue-700 placeholder-white"
-              aria-label="Username"
-            />
-          </div>
-          <div className="relative mb-6">
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-              </svg>
-            </div>
-            <input
-              type="email"
-              name="email"
-              placeholder="Email"
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full p-3 pl-10 border-2 border-gray-600 rounded-lg bg-[#20035F] text-white text-sm focus:outline-none focus:border-blue-700 placeholder-white"
-              aria-label="Email"
-            />
-          </div>
-          <div className="relative mb-6">
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 11c1.104 0 2-.896 2-2V7a2 2 0 10-4 0v2c0 1.104.896 2 2 2zm6 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2v-6a2 2 0 012-2h8a2 2 0 012 2z"
-                />
-              </svg>
-            </div>
-            <input
-              type={showPassword ? "text" : "password"}
-              name="password"
-              placeholder="Password"
-              value={formData.password}
-              onChange={handleChange}
-              className="w-full p-3 pl-10 border-2 border-gray-600 rounded-lg bg-[#20035F] text-white text-sm focus:outline-none focus:border-blue-700 placeholder-white"
-              aria-label="Password"
-            />
-            <button
-              type="button"
-              onClick={togglePasswordVisibility}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-400"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
-          </div>
-          {error && <p className="text-red-500 text-sm mb-4" role="alert">{error}</p>}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full p-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-lg font-semibold rounded-lg mb-4 duration-300 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/50 disabled:opacity-50"
-            aria-label="Sign Up"
-          >
-            {isLoading ? "Processing..." : "Sign Up"}
-          </button>
-          <p className="text-white text-center text-sm pl-2">
-            Have an account?{" "}
-            <button
-              type="button"
-              onClick={handleLoginClick}
-              className="text-pink-500 font-semibold underline-offset-2 hover:underline hover:scale-110 transition-all duration-200"
-              aria-label="Log in"
-            >
-              Log in
-            </button>
-          </p>
-          <div className="mt-4 flex justify-center">
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={handleGoogleError}
-              useOneTap={false}
-              ux_mode="popup"
-              text="continue_with"
-              shape="rectangular"
-              theme="filled_blue"
-              size="large"
-            />
-          </div>
-        </form>
-      </div>
-    </div>
+        <AuthField name="email" label="Email address" type="email" autoComplete="email"
+          placeholder="you@example.com" value={formData.email} onChange={handleChange} />
+        <AuthField name="password" label="Password" type="password" autoComplete="new-password"
+          minLength={6} placeholder="At least 6 characters" value={formData.password} onChange={handleChange} />
+        <Submit error={error} busy={isLoading}>{isLoading ? "Checking email…" : "Continue"}</Submit>
+      </form>
+      <GoogleOption onSuccess={handleGoogleSuccess} onError={handleGoogleError} />
+      <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+    </AuthPage>
   );
 };
 

@@ -1,3 +1,4 @@
+// models/userTag.model.js
 import mongoose from "mongoose";
 
 const userTagSchema = new mongoose.Schema(
@@ -5,7 +6,10 @@ const userTagSchema = new mongoose.Schema(
     post: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Post",
-      required: true,
+    },
+    comment: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Comment",
     },
     taggedUser: {
       type: mongoose.Schema.Types.ObjectId,
@@ -24,8 +28,8 @@ const userTagSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index for efficient querying
+userTagSchema.index({ taggedUser: 1, post: 1 });
+userTagSchema.index({ taggedUser: 1, comment: 1 });
 
-// Index for efficient querying of tags for a user or post
-userTagSchema.index({taggedUser: 1, post: 1});
-
-export const UserTag = mongoose.model("UserTag",userTagSchema)
+export const UserTag = mongoose.model("UserTag", userTagSchema);

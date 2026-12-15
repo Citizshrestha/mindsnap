@@ -77,3 +77,65 @@ export const tagUsersInPost = asyncHandler(async (req, res) => {
 
   res.json({ message: "Users tagged successfully" });
 });
+
+// Tag users in a comment or reply
+export const tagUsersInComment = asyncHandler(async (req, res) => {
+  const { commentId, taggedUsernames } = req.body;
+
+  const comment = await Comment.findById(commentId);
+  if (!comment) {
+    res.status(404);
+    throw new Error("Comment not found");
+  }
+
+  if (taggedUsernames && taggedUsernames.length > 0) {
+    if (taggedUsernames.length > 5) {
+      res.status(400);
+      throw new Error("Cannot tag more than 5 users in a comment");
+    }
+
+    const taggedUsers = await User.find({ username: { $in: taggedUsernames } });
+    if (taggedUsers.length !== taggedUsernames.length) {
+      res.status(400);
+      throw new Error("One or more tagged usernames not found");
+    }
+
+    // Remove existing tags for this comment
+    await UserTag.deleteMany({ comment: commentId });
+
+    // Create new tags
+    for (const taggedUser of taggedUsers) {
+      const userTag = await UserTag.create({
+        comment: commentId,
+        taggedUser: taggedUser._id,
+        taggedBy: req.user._id,
+      });
+
+      if (!userTag.isNotified) {
+        await Notification.create({
+          recipient: taggedUser._id,
+          sender: req.user._id,
+          type: "tag",
+          targetType: "Comment",
+          targetId: commentId,
+        });
+        userTag.isNotified = true;
+        await userTag.save();
+      }
+    }
+  }
+
+  res.json({ message: "Users tagged successfully in comment" });
+});
+
+// Get all users tagged in a specific comment
+export const getTaggedUsersInComment = asyncHandler(async (req, res) => {
+  const commentId = req.params.commentId;
+  const userTags = await UserTag.find({ comment: commentId }).populate(
+    "taggedUser",
+    "username profilePicture"
+  );
+
+  const taggedUsers = userTags.map((tag) => tag.taggedUser).filter((user) => user);
+  res.json(taggedUsers);
+});
